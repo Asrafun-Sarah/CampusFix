@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Master Data &amp; SLAs — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Master Data &amp; SLA Configuration</h1>
+        <p class="page-subtitle">Manage campus departments, buildings, rooms/locations, issue categories, and configurable SLA deadlines.</p>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="grid grid-2 mb-6">
+      <!-- Add Department -->
+      <div class="card">
+        <h3 class="card-title mb-3">Departments ({{ departments | length }})</h3>
+        <form method="post" action="{{ url_for('admin.add_department') }}" class="stack mb-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <input name="code" class="form-control" placeholder="Code (e.g. ARCH)" required style="width:120px;">
+            <input name="name" class="form-control" placeholder="Department name" required style="flex:1;">
+          </div>
+          <div class="row-between">
+            <label class="form-check"><input type="checkbox" name="is_pilot"><span>Pilot unit</span></label>
+            <button type="submit" class="btn btn-primary btn-sm">Add Department</button>
+          </div>
+        </form>
+        <div class="text-xs stack" style="gap:0.35rem; max-height:200px; overflow:auto;">
+          {% for d in departments %}
+            <div class="row-between" style="border-bottom:1px solid var(--color-border); padding-bottom:0.3rem;">
+              <span><strong class="mono">{{ d.code }}</strong> — {{ d.name }}</span>
+              <span>{% if d.is_pilot %}<span class="badge badge-blue">Pilot</span>{% endif %}{% if d.is_demo_data %} <span class="badge badge-slate">Demo</span>{% endif %}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Add Building -->
+      <div class="card">
+        <h3 class="card-title mb-3">Buildings ({{ buildings | length }})</h3>
+        <form method="post" action="{{ url_for('admin.add_building') }}" class="stack mb-4">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <input name="code" class="form-control" placeholder="Code (e.g. AB-4)" required style="width:120px;">
+            <input name="name" class="form-control" placeholder="Building name" required style="flex:1;">
+          </div>
+          <div class="row">
+            <input name="zone" class="form-control" placeholder="Zone" value="Academic Zone" style="flex:1;">
+            <input name="floors" type="number" min="1" max="30" class="form-control" value="4" style="width:80px;">
+            <button type="submit" class="btn btn-primary btn-sm">Add</button>
+          </div>
+        </form>
+        <div class="text-xs stack" style="gap:0.35rem; max-height:200px; overflow:auto;">
+          {% for b in buildings %}
+            <div class="row-between" style="border-bottom:1px solid var(--color-border); padding-bottom:0.3rem;">
+              <span><strong class="mono">{{ b.code }}</strong> — {{ b.name }}</span>
+              <span class="text-muted">{{ b.zone }} &middot; {{ b.floors }}F</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Add Location -->
+      <div class="card">
+        <h3 class="card-title mb-3">Add Location / Room</h3>
+        <form method="post" action="{{ url_for('admin.add_location') }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <select name="building_id" class="form-control" required style="flex:1;">
+              <option value="">Building</option>
+              {% for b in buildings %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+            </select>
+            <input name="room_code" class="form-control" placeholder="Room (e.g. 208)" required style="width:130px;">
+          </div>
+          <input name="label" class="form-control" placeholder="Label (e.g. Microprocessor Lab)" required>
+          <div class="row">
+            <select name="location_type" class="form-control" style="flex:1;">
+              {% for lt in ['classroom','laboratory','office','washroom','corridor','hall','outdoor','road','utility','other'] %}
+                <option value="{{ lt }}">{{ lt | title }}</option>
+              {% endfor %}
+            </select>
+            <input name="floor_number" type="number" class="form-control" value="1" placeholder="Floor" style="width:80px;">
+            <button type="submit" class="btn btn-primary btn-sm">Add Room</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Add Category -->
+      <div class="card">
+        <h3 class="card-title mb-3">Add Issue Category</h3>
+        <form method="post" action="{{ url_for('admin.add_category') }}" class="stack">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row">
+            <input name="code" class="form-control" placeholder="code (e.g. hvac)" required style="width:130px;">
+            <input name="name_en" class="form-control" placeholder="English name" required style="flex:1;">
+          </div>
+          <input name="name_bn" class="form-control" placeholder="Bangla name (optional)">
+          <div class="row">
+            <input name="description" class="form-control" placeholder="Short description" style="flex:1;">
+            <button type="submit" class="btn btn-primary btn-sm">Add Category</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Configurable SLA Table -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Configurable SLA Policies (Hours)</h3>
+        <span class="badge badge-blue">Placeholder Demo Values</span>
+      </div>
+      <div class="table-wrap" style="border:none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Severity</th>
+              <th>Response (hrs)</th>
+              <th>Resolution (hrs)</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in slas %}
+              <tr>
+                <td class="font-semibold">{{ s.category_name }}</td>
+                <td><span class="badge {{ s.severity | severity_badge }}">{{ t('severity.' + s.severity) }}</span></td>
+                <td colspan="3">
+                  <form method="post" action="{{ url_for('admin.update_sla', policy_id=s.id) }}" class="row" style="gap:0.5rem;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input name="response_hours" type="number" min="1" max="720" value="{{ s.response_hours }}" class="form-control" style="width:90px;">
+                    <input name="resolution_hours" type="number" min="1" max="2160" value="{{ s.resolution_hours }}" class="form-control" style="width:90px;">
+                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

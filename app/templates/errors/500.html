@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Server Error — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:560px; text-align:center;">
+    <div class="card">
+      <span class="badge badge-red mb-4">500 Error</span>
+      <h1 class="page-title">Something went wrong</h1>
+      <p class="page-subtitle">An unexpected error occurred while processing your request. Please try again shortly.</p>
+      <div class="row mt-6" style="justify-content:center;">
+        <a href="{{ url_for('public.index') }}" class="btn btn-primary">Return Home</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

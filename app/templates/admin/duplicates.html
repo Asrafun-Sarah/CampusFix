@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Duplicate Review — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Potential Duplicate Review</h1>
+        <p class="page-subtitle">Automatically flagged candidates based on location, category, and title similarity. No report is ever discarded automatically.</p>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="row mb-4">
+      <a href="{{ url_for('admin.duplicates') }}" class="btn btn-sm {{ 'btn-navy' if not status_filter else 'btn-outline' }}">All</a>
+      <a href="{{ url_for('admin.duplicates', status='pending') }}" class="btn btn-sm {{ 'btn-navy' if status_filter == 'pending' else 'btn-outline' }}">Pending</a>
+      <a href="{{ url_for('admin.duplicates', status='confirmed_duplicate') }}" class="btn btn-sm {{ 'btn-navy' if status_filter == 'confirmed_duplicate' else 'btn-outline' }}">Confirmed</a>
+      <a href="{{ url_for('admin.duplicates', status='not_duplicate') }}" class="btn btn-sm {{ 'btn-navy' if status_filter == 'not_duplicate' else 'btn-outline' }}">Not Duplicate</a>
+    </div>
+
+    {% if links %}
+      <div class="stack">
+        {% for dl in links %}
+          <div class="card">
+            <div class="row-between mb-3">
+              <div class="row" style="gap:0.5rem;">
+                <span class="badge badge-amber">{{ dl.similarity_score }}% match</span>
+                <span class="badge badge-slate">{{ dl.category_name }}</span>
+                <span class="text-xs text-muted">{{ dl.building_name }} — {{ dl.room_code }}</span>
+              </div>
+              <span class="badge {{ 'badge-red' if dl.review_status == 'confirmed_duplicate' else 'badge-emerald' if dl.review_status == 'not_duplicate' else 'badge-indigo' }}">{{ dl.review_status.replace('_', ' ') | title }}</span>
+            </div>
+
+            <div class="grid grid-2" style="background:var(--color-bg); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:1rem;">
+              <div>
+                <div class="text-xs text-muted">Flagged Report</div>
+                <a href="{{ url_for('reports.detail', report_code=dl.source_code) }}" class="font-semibold">{{ dl.source_code }} — {{ dl.source_title }}</a>
+                <div class="mt-1"><span class="badge {{ dl.source_status | status_badge }}">{{ dl.source_status | status_label }}</span></div>
+              </div>
+              <div>
+                <div class="text-xs text-muted">Matched Existing Report</div>
+                <a href="{{ url_for('reports.detail', report_code=dl.match_code) }}" class="font-semibold">{{ dl.match_code }} — {{ dl.match_title }}</a>
+                <div class="mt-1"><span class="badge {{ dl.match_status | status_badge }}">{{ dl.match_status | status_label }}</span></div>
+              </div>
+            </div>
+
+            {% if dl.review_status == 'pending' %}
+              <form method="post" action="{{ url_for('admin.review_duplicate', link_id=dl.id) }}" class="row mt-4" style="justify-content:space-between;">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="notes" class="form-control" placeholder="Review note (optional)" style="flex:1; min-width:220px;">
+                <div class="row">
+                  <button type="submit" name="review_status" value="not_duplicate" class="btn btn-outline btn-sm">Not a Duplicate</button>
+                  <button type="submit" name="review_status" value="confirmed_duplicate" class="btn btn-danger btn-sm">Confirm Duplicate</button>
+                </div>
+              </form>
+            {% else %}
+              <p class="text-xs text-muted mt-3">Reviewed by {{ dl.reviewed_by_name or 'Admin' }}{% if dl.notes %} — {{ dl.notes }}{% endif %}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No duplicate links found</h3>
+        <p class="text-sm mt-2">When similar reports are submitted for the same room and category, they will appear here for review.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

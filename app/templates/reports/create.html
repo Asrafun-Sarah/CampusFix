@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Report an Issue — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:820px;">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Report a Maintenance Issue</h1>
+        <p class="page-subtitle">A unique tracking ID (e.g., <code class="mono">CF-2026-00001</code>) and target SLA deadline are generated automatically.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('reports.create_report') }}" enctype="multipart/form-data" class="form-grid" id="report-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group full">
+          <label class="form-label" for="title">Issue Title <span class="required-mark">*</span></label>
+          <input id="title" name="title" type="text" class="form-control" required minlength="5" maxlength="160"
+                 value="{{ form.get('title', '') }}" placeholder="e.g., Ceiling fan making loud noise in Room 204">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="category_id">Problem Category <span class="required-mark">*</span></label>
+          <select id="category_id" name="category_id" class="form-control" required>
+            <option value="">Select category</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if form.get('category_id')|string == c.id|string %}selected{% endif %}>
+                {{ c.name_bn if current_lang == 'bn' else c.name_en }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="severity">Severity Level <span class="required-mark">*</span></label>
+          <select id="severity" name="severity" class="form-control" required>
+            {% for s in ['low', 'medium', 'high', 'critical'] %}
+              <option value="{{ s }}" {% if form.get('severity', 'medium') == s %}selected{% endif %}>
+                {{ t('severity.' + s) }}
+                {% if s == 'critical' %} — Immediate safety risk{% elif s == 'high' %} — Major disruption{% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="building_id">Building <span class="required-mark">*</span></label>
+          <select id="building_id" name="building_id" class="form-control" required>
+            <option value="">Select building</option>
+            {% for b in buildings %}
+              <option value="{{ b.id }}" {% if form.get('building_id')|string == b.id|string %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="department_id">Department / Area</label>
+          <select id="department_id" name="department_id" class="form-control">
+            <option value="">General / Not specified</option>
+            {% for d in departments %}
+              <option value="{{ d.id }}" {% if form.get('department_id')|string == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="location_id">Specific Location / Room Number <span class="required-mark">*</span></label>
+          <select id="location_id" name="location_id" class="form-control" required>
+            <option value="">Select building first, or choose location</option>
+            {% for l in locations %}
+              <option value="{{ l.id }}" data-building="{{ l.building_id }}"
+                      {% if form.get('location_id')|string == l.id|string %}selected{% endif %}>
+                {{ l.building_name }} — {{ l.room_code }}: {{ l.label }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <!-- Live Duplicate Detection Warning Container -->
+        <div class="form-group full" id="duplicate-hint-box" style="display:none;">
+          <div class="alert alert-warning" style="flex-direction:column; align-items:stretch;">
+            <strong>Possible similar reports already exist at this location</strong>
+            <p class="text-xs" style="margin-top:0.2rem;">You can still submit this report — administrators will review any flagged duplicates instead of discarding them.</p>
+            <ul id="duplicate-hint-list" style="margin:0.5rem 0 0; padding-left:1.25rem; font-size:0.82rem;"></ul>
+          </div>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="description">Detailed Description <span class="required-mark">*</span></label>
+          <textarea id="description" name="description" class="form-control" required minlength="10"
+                    placeholder="Describe what is broken, any safety hazards, and when the issue started...">{{ form.get('description', '') }}</textarea>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="photo">Photograph (optional)</label>
+          <input id="photo" name="photo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
+          <span class="form-hint">Accepted formats: PNG, JPG, WebP. Maximum size: 5 MB.</span>
+          <img id="photo-preview" alt="Selected issue preview" class="report-photo mt-2" style="display:none; max-width:260px;">
+        </div>
+
+        <div class="form-group full">
+          <label class="form-check">
+            <input type="checkbox" name="is_public" {% if form.get('is_public') == 'on' %}checked{% endif %}>
+            <span>Allow this report to appear in the Public Campus Issues list (reporter contact info is never shown publicly).</span>
+          </label>
+        </div>
+
+        <div class="row full" style="grid-column:1 / -1; justify-content:flex-end; margin-top:0.5rem;">
+          <a href="{{ url_for('reports.my_reports') }}" class="btn btn-outline">{{ t('common.cancel') }}</a>
+          <button type="submit" class="btn btn-primary btn-lg">Submit Maintenance Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/report-form.js') }}" defer></script>
+{% endblock %}

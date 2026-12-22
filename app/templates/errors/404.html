@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:560px; text-align:center;">
+    <div class="card">
+      <span class="badge badge-slate mb-4">404 Not Found</span>
+      <h1 class="page-title">Page Not Found</h1>
+      <p class="page-subtitle">The page or report you requested could not be found.</p>
+      <div class="row mt-6" style="justify-content:center;">
+        <a href="{{ url_for('public.index') }}" class="btn btn-primary">Return Home</a>
+        <a href="{{ url_for('public.track_report') }}" class="btn btn-outline">Track a Report</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

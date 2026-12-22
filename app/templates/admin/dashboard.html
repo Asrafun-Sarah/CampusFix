@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Administrator Console</h1>
+        <p class="page-subtitle">Triage incoming reports, assign staff, monitor overdue escalations, and inspect analytics.</p>
+      </div>
+      <form method="post" action="{{ url_for('admin.run_escalation_sweep') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-navy btn-sm">Run Escalation Sweep</button>
+      </form>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="grid grid-4 mb-6">
+      <div class="stat-card">
+        <div class="stat-label">Total Active/Closed</div>
+        <div class="stat-value">{{ overview.total_reports or 0 }}</div>
+        <div class="stat-meta">Avg resolution: {{ overview.avg_resolution_hours or '—' }} hrs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Awaiting Triage</div>
+        <div class="stat-value" style="color:#3730a3;">{{ overview.awaiting_triage or 0 }}</div>
+        <div class="stat-meta">Submitted, review, reopened</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Overdue Reports</div>
+        <div class="stat-value" style="color:#dc2626;">{{ overview.overdue_count or 0 }}</div>
+        <div class="stat-meta">{{ overview.escalated_count or 0 }} flagged escalated</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending Duplicates</div>
+        <div class="stat-value" style="color:#b45309;">{{ overview.pending_duplicates or 0 }}</div>
+        <div class="stat-meta"><a href="{{ url_for('admin.duplicates') }}">Review candidates &rarr;</a></div>
+      </div>
+    </div>
+
+    <div class="grid grid-2 mb-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Top Overdue Reports</h3>
+          <a href="{{ url_for('admin.escalations') }}" class="text-sm">View all</a>
+        </div>
+        {% if overdue %}
+          <div class="stack">
+            {% for r in overdue %}
+              <div class="row-between" style="border-bottom:1px solid var(--color-border); padding-bottom:0.65rem;">
+                <div>
+                  <a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold text-sm">{{ r.report_code }} — {{ r.title }}</a>
+                  <div class="text-xs text-muted">{{ r.building_name }} ({{ r.room_code }}) &middot; {{ r.status | status_label }}</div>
+                </div>
+                <span class="badge badge-red">{{ r.overdue_hours }}h overdue</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-muted">No overdue reports right now.</p>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Recurring Issue Hotspots</h3>
+          <a href="{{ url_for('admin.escalations') }}" class="text-sm">View all</a>
+        </div>
+        {% if recurring %}
+          <div class="stack">
+            {% for item in recurring %}
+              <div class="row-between" style="border-bottom:1px solid var(--color-border); padding-bottom:0.65rem;">
+                <div>
+                  <div class="font-semibold text-sm">{{ item.building_name }} — {{ item.room_code }}</div>
+                  <div class="text-xs text-muted">{{ item.category_name_en }} &middot; {{ item.open_count }} currently open</div>
+                </div>
+                <span class="badge badge-amber">{{ item.occurrence_count }} reports</span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-sm text-muted">No recurring location/category clusters detected.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Recent Priority Queue</h3>
+        <a href="{{ url_for('admin.reports_queue') }}" class="btn btn-outline btn-sm">Manage All Reports</a>
+      </div>
+      <div class="table-wrap" style="border:none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Issue</th>
+              <th>Location</th>
+              <th>Priority</th>
+              <th>Assigned</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in recent %}
+              <tr>
+                <td class="mono font-semibold"><a href="{{ url_for('reports.detail', report_code=r.report_code) }}">{{ r.report_code }}</a></td>
+                <td>
+                  <a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold" style="color:var(--color-navy-900);">{{ r.title }}</a>
+                  {% if r.is_escalated %}<span class="badge badge-red">Escalated</span>{% endif %}
+                </td>
+                <td class="text-secondary">{{ r.building_name }} — {{ r.room_code }}</td>
+                <td><span class="badge {{ r.priority_level | severity_badge }}">{{ t('priority.' + r.priority_level) }} ({{ r.priority_score }})</span></td>
+                <td class="text-sm">{{ r.assigned_staff_name or r.assigned_department_name or '—' }}</td>
+                <td><span class="badge {{ r.status | status_badge }}">{{ r.status | status_label }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

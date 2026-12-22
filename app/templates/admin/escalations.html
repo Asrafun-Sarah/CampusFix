@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Escalations &amp; Recurring Issues — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Escalations &amp; Recurring Issues</h1>
+        <p class="page-subtitle">Reports that exceeded SLA deadlines and locations with repeated maintenance failures.</p>
+      </div>
+      <form method="post" action="{{ url_for('admin.run_escalation_sweep') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-navy btn-sm">Run Escalation Sweep Now</button>
+      </form>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="card mb-6">
+      <div class="card-header">
+        <h3 class="card-title">Overdue &amp; Escalated Reports ({{ overdue | length }})</h3>
+      </div>
+      {% if overdue %}
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Report ID</th>
+                <th>Issue</th>
+                <th>Location</th>
+                <th>Assigned</th>
+                <th>Status</th>
+                <th>Overdue By</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in overdue %}
+                <tr>
+                  <td class="mono font-semibold"><a href="{{ url_for('reports.detail', report_code=r.report_code) }}">{{ r.report_code }}</a></td>
+                  <td>
+                    <a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold">{{ r.title }}</a>
+                    {% if r.is_escalated %}<span class="badge badge-red">Escalated</span>{% endif %}
+                  </td>
+                  <td>{{ r.building_name }} — {{ r.room_code }}</td>
+                  <td>{{ r.assigned_staff_name or r.assigned_department_name or 'Unassigned' }}</td>
+                  <td><span class="badge {{ r.status | status_badge }}">{{ r.status | status_label }}</span></td>
+                  <td><span class="badge badge-red">{{ r.overdue_hours }} hrs</span></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-sm text-muted">No overdue reports at this time.</p>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Recurring Issue Hotspots (Last 180 Days)</h3>
+      </div>
+      {% if recurring %}
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Building</th>
+                <th>Location / Room</th>
+                <th>Category</th>
+                <th>Occurrences</th>
+                <th>Still Open</th>
+                <th>Last Reported</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in recurring %}
+                <tr>
+                  <td class="font-semibold">{{ item.building_name }}</td>
+                  <td>{{ item.location_label }} ({{ item.room_code }})</td>
+                  <td>{{ item.category_name_en }}</td>
+                  <td><span class="badge badge-amber">{{ item.occurrence_count }} reports</span></td>
+                  <td>{{ item.open_count }}</td>
+                  <td class="text-xs text-muted">{{ item.last_reported_at | date_short }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-sm text-muted">No recurring maintenance patterns detected yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

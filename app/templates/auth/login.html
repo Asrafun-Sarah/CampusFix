@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Sign In — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:480px;">
+    <div class="card">
+      <div class="mb-6" style="text-align:center;">
+        <img src="{{ url_for('static', filename='img/campusfix-logo.svg') }}" alt="" width="44" height="44" style="margin:0 auto 0.75rem;">
+        <h1 class="page-title" style="font-size:1.65rem;">Sign in to CampusFix</h1>
+        <p class="text-sm text-secondary mt-2">Report issues, track repairs, or manage campus maintenance.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.login') }}" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="next" value="{{ next_url }}">
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input id="email" name="email" type="email" class="form-control" required autofocus value="{{ email }}" placeholder="you@ruet.ac.bd">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input id="password" name="password" type="password" class="form-control" required placeholder="Enter your password">
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In</button>
+      </form>
+
+      <p class="text-sm text-secondary mt-4" style="text-align:center;">
+        Don't have an account? <a href="{{ url_for('auth.register') }}" class="font-semibold">Create one</a>
+      </p>
+    </div>
+
+    <div class="card card-compact mt-4" style="background:var(--color-surface-muted);">
+      <div class="row-between mb-2">
+        <strong class="text-xs" style="letter-spacing:0.04em; text-transform:uppercase; color:var(--color-navy-900);">Demo Accounts</strong>
+        <span class="badge badge-blue">Password: DemoPass123!</span>
+      </div>
+      <div class="text-xs text-secondary stack" style="gap:0.25rem;">
+        <div><strong>Admin:</strong> <code>admin@campusfix.demo</code></div>
+        <div><strong>Staff (Electrical):</strong> <code>staff.electric@campusfix.demo</code></div>
+        <div><strong>Faculty:</strong> <code>faculty.cse@campusfix.demo</code></div>
+        <div><strong>Student:</strong> <code>student.cse@campusfix.demo</code></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

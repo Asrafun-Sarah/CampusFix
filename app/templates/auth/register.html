@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Register — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:620px;">
+    <div class="card">
+      <div class="mb-6">
+        <h1 class="page-title" style="font-size:1.75rem;">Create your CampusFix account</h1>
+        <p class="text-sm text-secondary mt-2">Students and faculty members can self-register. Maintenance staff and admin accounts are provisioned by administrators.</p>
+      </div>
+
+      <form method="post" action="{{ url_for('auth.register') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group full">
+          <label class="form-label" for="full_name">Full Name <span class="required-mark">*</span></label>
+          <input id="full_name" name="full_name" type="text" class="form-control" required value="{{ form.get('full_name', '') }}" placeholder="e.g., Tanvir Ahmed">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address <span class="required-mark">*</span></label>
+          <input id="email" name="email" type="email" class="form-control" required value="{{ form.get('email', '') }}" placeholder="you@example.com">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="university_id">Student / Faculty ID</label>
+          <input id="university_id" name="university_id" type="text" class="form-control" value="{{ form.get('university_id', '') }}" placeholder="e.g., 2103042">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="role_choice">Account Type <span class="required-mark">*</span></label>
+          <select id="role_choice" name="role_choice" class="form-control" required>
+            <option value="student" {% if form.get('role_choice', 'student') == 'student' %}selected{% endif %}>Student / General User</option>
+            <option value="teacher" {% if form.get('role_choice') == 'teacher' %}selected{% endif %}>Teacher / Faculty Member</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="department_id">Department</label>
+          <select id="department_id" name="department_id" class="form-control">
+            <option value="">Select department (optional)</option>
+            {% for d in departments %}
+              <option value="{{ d.id }}" {% if form.get('department_id')|string == d.id|string %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="phone">Phone Number</label>
+          <input id="phone" name="phone" type="tel" class="form-control" value="{{ form.get('phone', '') }}" placeholder="Optional contact number">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="password">Password <span class="required-mark">*</span></label>
+          <input id="password" name="password" type="password" class="form-control" required minlength="8" placeholder="Minimum 8 characters">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password <span class="required-mark">*</span></label>
+          <input id="confirm_password" name="confirm_password" type="password" class="form-control" required minlength="8" placeholder="Re-enter password">
+        </div>
+
+        <div class="form-group full mt-2">
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Create Account</button>
+        </div>
+      </form>
+
+      <p class="text-sm text-secondary mt-4" style="text-align:center;">
+        Already registered? <a href="{{ url_for('auth.login') }}" class="font-semibold">Sign in</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

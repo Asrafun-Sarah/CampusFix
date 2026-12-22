@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Task #{{ task.id }} — {{ task.report_code }} — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:860px;">
+    <div class="page-header">
+      <div>
+        <a href="{{ url_for('staff.dashboard') }}" class="text-sm">&larr; Back to Tasks</a>
+        <h1 class="page-title mt-2" style="font-size:1.7rem;">{{ task.report_code }}: {{ task.report_title }}</h1>
+        <p class="page-subtitle">{{ task.building_name }} — {{ task.location_label }} ({{ task.room_code }})</p>
+      </div>
+      <span class="badge {{ task.report_status | status_badge }}">{{ task.report_status | status_label }}</span>
+    </div>
+
+    <div class="card mb-6">
+      <h3 class="card-title mb-2">Issue Description</h3>
+      <p class="text-secondary">{{ task.report_description }}</p>
+      <div class="row mt-4">
+        <span class="badge {{ task.severity | severity_badge }}">Severity: {{ t('severity.' + task.severity) }}</span>
+        <span class="badge {{ task.priority_level | severity_badge }}">Priority: {{ t('priority.' + task.priority_level) }}</span>
+        <span class="badge badge-slate">Reporter: {{ task.reporter_name }}</span>
+        <span class="badge badge-slate">Due: {{ task.due_at | dt }}</span>
+      </div>
+    </div>
+
+    <div class="card mb-6">
+      <h3 class="card-title mb-4">Update Repair Progress</h3>
+      <form method="post" action="{{ url_for('staff.task_detail', task_id=task.id) }}" enctype="multipart/form-data" class="stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label class="form-label" for="task_status">Task Status</label>
+          <select id="task_status" name="task_status" class="form-control">
+            {% for st in ['pending', 'in_progress', 'blocked', 'completed'] %}
+              <option value="{{ st }}" {% if task.task_status == st %}selected{% endif %}>
+                {{ st.replace('_', ' ') | title }}{% if st == 'completed' %} (Marks report Resolved){% endif %}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="work_notes">Repair Notes / Resolution Record</label>
+          <textarea id="work_notes" name="work_notes" class="form-control" placeholder="Record inspection findings, steps performed, or blockers...">{{ task.work_notes }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="materials_used">Materials / Parts Used</label>
+          <input id="materials_used" name="materials_used" type="text" class="form-control" value="{{ task.materials_used }}" placeholder="e.g., 1x ceiling fan capacitor, 2m wiring">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="resolution_photo">Upload Resolution Photo (optional)</label>
+          <input id="resolution_photo" name="resolution_photo" type="file" class="form-control" accept="image/png,image/jpeg,image/webp">
+        </div>
+
+        <div class="row" style="justify-content:flex-end;">
+          <a href="{{ url_for('reports.detail', report_code=task.report_code) }}" class="btn btn-outline">View Full Report</a>
+          <button type="submit" class="btn btn-primary">Save Progress</button>
+        </div>
+      </form>
+    </div>
+
+    {% if attachments %}
+      <div class="card">
+        <h3 class="card-title mb-3">Photos</h3>
+        <div class="row" style="gap:1rem;">
+          {% for att in attachments %}
+            <a href="{{ url_for('reports.serve_attachment', attachment_id=att.id) }}" target="_blank" rel="noopener">
+              <img src="{{ url_for('reports.serve_attachment', attachment_id=att.id) }}" alt="{{ att.original_filename }}" class="report-photo" style="max-height:180px;">
+              <div class="text-xs text-muted mt-1">{{ att.attachment_type.replace('_', ' ') | title }}</div>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

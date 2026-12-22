@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block title %}SQL Analytics — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Maintenance Analytics</h1>
+        <p class="page-subtitle">Powered directly by PostgreSQL CTEs, Window Functions, Subqueries, and Aggregate Views.</p>
+      </div>
+      <span class="badge badge-blue">{{ t('common.demo_tag') }}</span>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <!-- Category Breakdown (CSS Bar Visualization — no external CDN needed) -->
+    <div class="grid grid-2 mb-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Reports by Category</h3>
+          <span class="text-xs text-muted">GROUP BY + FILTER</span>
+        </div>
+        {% set max_cat = (by_category | map(attribute='total_count') | max) if by_category else 1 %}
+        <div class="stack">
+          {% for row in by_category %}
+            <div>
+              <div class="row-between text-sm mb-1">
+                <span class="font-semibold">{{ row.label }}</span>
+                <span class="text-muted">{{ row.total_count }} ({{ row.resolved_count }} resolved)</span>
+              </div>
+              <div style="height:10px; background:var(--color-surface-muted); border-radius:999px; overflow:hidden;">
+                <div style="height:100%; width:{{ ((row.total_count / (max_cat or 1)) * 100) | round(1) }}%; background:var(--color-accent-600); border-radius:999px;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Reports by Lifecycle Status</h3>
+          <span class="text-xs text-muted">GROUP BY</span>
+        </div>
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead><tr><th>Status</th><th>Count</th></tr></thead>
+            <tbody>
+              {% for s in by_status %}
+                <tr>
+                  <td><span class="badge {{ s.status | status_badge }}">{{ s.status | status_label }}</span></td>
+                  <td class="font-bold">{{ s.cnt }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Staff Leaderboard (CTE + DENSE_RANK) -->
+    <div class="card mb-6">
+      <div class="card-header">
+        <h3 class="card-title">Maintenance Staff Workload &amp; Performance</h3>
+        <span class="text-xs text-muted">CTE + DENSE_RANK()</span>
+      </div>
+      <div class="table-wrap" style="border:none;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Staff Member</th>
+              <th>Unit</th>
+              <th>Assigned</th>
+              <th>Active</th>
+              <th>Resolved</th>
+              <th>Avg Resolution (hrs)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for s in staff_board %}
+              <tr>
+                <td class="font-bold">#{{ s.perf_rank }}</td>
+                <td class="font-semibold">{{ s.full_name }}</td>
+                <td class="text-secondary">{{ s.department_name }}</td>
+                <td>{{ s.assigned_count }}</td>
+                <td>{{ s.active_count }}</td>
+                <td><span class="badge badge-emerald">{{ s.resolved_count }}</span></td>
+                <td>{{ s.avg_hours }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Building Category Rank (CTE + RANK OVER PARTITION BY) -->
+    <div class="grid grid-2 mb-6">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Top Issue Categories per Building</h3>
+          <span class="text-xs text-muted">RANK() OVER PARTITION</span>
+        </div>
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead><tr><th>Building</th><th>Category</th><th>Count</th><th>Rank</th></tr></thead>
+            <tbody>
+              {% for row in by_building %}
+                <tr>
+                  <td class="font-semibold">{{ row.building_name }}</td>
+                  <td>{{ row.category_name }}</td>
+                  <td>{{ row.issue_count }} / {{ row.building_total }}</td>
+                  <td>#{{ row.rank_in_building }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Monthly Cumulative Trend</h3>
+          <span class="text-xs text-muted">SUM() OVER ORDER BY</span>
+        </div>
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead><tr><th>Month</th><th>Submitted</th><th>Resolved</th><th>Cum. Total</th></tr></thead>
+            <tbody>
+              {% for m in monthly %}
+                <tr>
+                  <td class="font-semibold">{{ m.month_label }}</td>
+                  <td>{{ m.submitted_count }}</td>
+                  <td>{{ m.resolved_count }}</td>
+                  <td class="font-bold">{{ m.cumulative_submitted }}</td>
+                </tr>
+              {% else %}
+                <tr><td colspan="4" class="text-muted" style="text-align:center;">No monthly data yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Correlated Subquery: Slower than Category Average -->
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Resolutions Slower Than Category Average</h3>
+        <span class="text-xs text-muted">Correlated Subquery</span>
+      </div>
+      {% if slow_resolutions %}
+        <div class="table-wrap" style="border:none;">
+          <table class="data-table">
+            <thead><tr><th>Report</th><th>Category</th><th>Resolution Time</th><th>Category Avg</th></tr></thead>
+            <tbody>
+              {% for r in slow_resolutions %}
+                <tr>
+                  <td><a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold">{{ r.report_code }} — {{ r.title }}</a></td>
+                  <td>{{ r.category_name }}</td>
+                  <td><span class="badge badge-amber">{{ r.resolution_hours }} hrs</span></td>
+                  <td class="text-muted">{{ r.category_avg_hours }} hrs</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-sm text-muted">Not enough resolved reports yet to compare against category averages.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,97 @@
+{
+  "brand": {
+    "name": "CampusFix",
+    "subtitle": "RUET Maintenance & Infrastructure Tracker",
+    "demo_banner": "Pilot Preview — Demonstration data is displayed for layout and testing. Statistics shown are not official RUET records."
+  },
+  "nav": {
+    "home": "Home",
+    "issues": "Public Issues",
+    "track": "Track Report",
+    "report": "Report Issue",
+    "my_reports": "My Reports",
+    "staff_queue": "Staff Tasks",
+    "admin": "Admin Console",
+    "login": "Sign In",
+    "register": "Register",
+    "logout": "Sign Out",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "toggle_lang": "বাংলা"
+  },
+  "status": {
+    "submitted": "Submitted",
+    "under_review": "Under Review",
+    "assigned": "Assigned",
+    "in_progress": "In Progress",
+    "resolved": "Resolved",
+    "verified": "Verified",
+    "closed": "Closed",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled",
+    "reopened": "Reopened"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "priority": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "hero": {
+    "eyebrow": "Rajshahi University of Engineering & Technology",
+    "title": "Report campus issues clearly. Track every fix to completion.",
+    "subtitle": "CampusFix connects students, faculty, laboratory assistants, maintenance teams, and university administrators through a transparent, traceable infrastructure workflow.",
+    "cta_report": "Report an Issue",
+    "cta_track": "Track My Report"
+  },
+  "stats": {
+    "heading": "Live Platform Snapshot",
+    "subheading": "Aggregated directly from the CampusFix PostgreSQL database (demo records clearly labeled).",
+    "total": "Total Reported",
+    "pending": "Pending Review",
+    "in_progress": "Being Repaired",
+    "resolved": "Resolved & Verified"
+  },
+  "how": {
+    "heading": "How CampusFix Works",
+    "step1_title": "1. Submit Report",
+    "step1_desc": "Log the issue category, building, room, severity, and optional photo. A unique tracking code is generated automatically.",
+    "step2_title": "2. Review & Assign",
+    "step2_desc": "Administrators check for duplicates, set priority, and assign the task to the right maintenance department or staff.",
+    "step3_title": "3. Repair & Verify",
+    "step3_desc": "Maintenance staff log progress and resolution notes. The original reporter verifies the fix before closure."
+  },
+  "recent": {
+    "heading": "Recently Reported Campus Issues",
+    "view_all": "View all public issues",
+    "empty": "No public issues have been logged yet."
+  },
+  "faq": {
+    "heading": "Frequently Asked Questions"
+  },
+  "footer": {
+    "tagline": "A transparent campus maintenance tracking platform designed for an initial pilot at RUET, Rajshahi, Bangladesh.",
+    "links": "Platform",
+    "contact": "Contact (Demo)",
+    "email": "maintenance-demo@campusfix.local",
+    "location": "Talaimari, Kazla, Rajshahi-6204, Bangladesh",
+    "disclaimer": "Demo deployment — all sample records, departments, and SLA durations are configurable placeholders."
+  },
+  "common": {
+    "search": "Search",
+    "filter": "Filter",
+    "reset": "Reset",
+    "save": "Save Changes",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "back": "Back",
+    "view": "View Details",
+    "demo_tag": "DEMO DATA"
+  }
+}

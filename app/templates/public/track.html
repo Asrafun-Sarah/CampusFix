@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Track Report — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:840px;">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Track My Report</h1>
+        <p class="page-subtitle">Enter your unique report tracking code to inspect status, assigned team, and full history.</p>
+      </div>
+    </div>
+
+    <div class="card mb-6">
+      <form method="get" action="{{ url_for('public.track_report') }}" class="row" style="gap:0.75rem;">
+        <label for="code" class="sr-only">Report Tracking ID</label>
+        <input id="code" type="text" name="code" class="form-control mono" value="{{ code }}" placeholder="e.g., CF-2026-00001" required style="flex:1; min-width:220px;">
+        <button type="submit" class="btn btn-primary">Track Status</button>
+      </form>
+    </div>
+
+    {% if not_found %}
+      <div class="empty-state">
+        <h3>No public report found for "{{ code }}"</h3>
+        <p class="text-sm mt-2">Check the code and try again. Private reports are only visible to the original reporter and authorized staff/administrators after signing in.</p>
+      </div>
+    {% elif report %}
+      <div class="card mb-6">
+        <div class="row-between mb-4">
+          <div>
+            <div class="row" style="gap:0.5rem;">
+              <span class="mono font-bold text-secondary">{{ report.report_code }}</span>
+              {% if report.is_demo_data %}<span class="badge badge-blue">{{ t('common.demo_tag') }}</span>{% endif %}
+              {% if report.is_escalated %}<span class="badge badge-red">Escalated</span>{% endif %}
+            </div>
+            <h2 class="mt-2">{{ report.title }}</h2>
+          </div>
+          <span class="badge {{ report.status | status_badge }}">{{ report.status | status_label }}</span>
+        </div>
+
+        <p class="text-secondary mb-4">{{ report.description }}</p>
+
+        <div class="grid grid-3" style="background:var(--color-bg); border:1px solid var(--color-border); border-radius:var(--radius-md); padding:1rem;">
+          <div>
+            <div class="text-xs text-muted">Category</div>
+            <div class="font-semibold text-sm">{{ report.category_name_bn if current_lang == 'bn' else report.category_name_en }}</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Building &amp; Location</div>
+            <div class="font-semibold text-sm">{{ report.building_name }} — {{ report.location_label }} ({{ report.room_code }})</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Severity / Priority</div>
+            <div class="row mt-1" style="gap:0.35rem;">
+              <span class="badge {{ report.severity | severity_badge }}">{{ t('severity.' + report.severity) }}</span>
+              <span class="badge {{ report.priority_level | severity_badge }}">{{ t('priority.' + report.priority_level) }}</span>
+            </div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Assigned Unit</div>
+            <div class="font-semibold text-sm">{{ report.assigned_department_name or 'Pending assignment' }}</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Submitted On</div>
+            <div class="font-semibold text-sm">{{ report.created_at | dt }}</div>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Target Deadline (SLA)</div>
+            <div class="font-semibold text-sm">{{ report.due_at | dt }}</div>
+          </div>
+        </div>
+
+        {% if current_user and 'reports.detail' in current_app.view_functions %}
+          <div class="mt-4">
+            <a href="{{ url_for('reports.detail', report_code=report.report_code) }}" class="btn btn-outline btn-sm">Open Full Report Page &rarr;</a>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Lifecycle Status History</h3>
+          <span class="text-xs text-muted">{{ history | length }} event(s)</span>
+        </div>
+        <ul class="timeline">
+          {% for h in history %}
+            <li class="timeline-item">
+              <span class="timeline-dot"></span>
+              <div class="row-between">
+                <div class="row" style="gap:0.4rem;">
+                  {% if h.previous_status %}
+                    <span class="badge badge-gray">{{ h.previous_status | status_label }}</span>
+                    <span class="text-muted text-xs">&rarr;</span>
+                  {% endif %}
+                  <span class="badge {{ h.new_status | status_badge }}">{{ h.new_status | status_label }}</span>
+                </div>
+                <span class="text-xs text-muted">{{ h.changed_at | dt }}</span>
+              </div>
+              {% if h.public_remarks %}
+                <p class="text-sm text-secondary mt-2">{{ h.public_remarks }}</p>
+              {% endif %}
+              <div class="text-xs text-muted mt-1">Updated by {{ h.updated_by_role }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

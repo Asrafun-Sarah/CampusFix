@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}My Reports — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">My Submitted Reports</h1>
+        <p class="page-subtitle">Track progress, comment on updates, and verify completed repairs.</p>
+      </div>
+      <a href="{{ url_for('reports.create_report') }}" class="btn btn-primary">+ Report an Issue</a>
+    </div>
+
+    <div class="subnav">
+      <a href="{{ url_for('reports.my_reports') }}" class="{% if not status_filter %}active{% endif %}">All</a>
+      {% for st in ['submitted', 'under_review', 'assigned', 'in_progress', 'resolved', 'verified', 'closed', 'reopened'] %}
+        <a href="{{ url_for('reports.my_reports', status=st) }}" class="{% if status_filter == st %}active{% endif %}">{{ st | status_label }}</a>
+      {% endfor %}
+    </div>
+
+    {% if reports %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Location</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Updated</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in reports %}
+              <tr>
+                <td class="mono font-semibold" style="white-space:nowrap;">{{ r.report_code }}</td>
+                <td>
+                  <a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold" style="color:var(--color-navy-900);">{{ r.title }}</a>
+                  {% if r.status == 'resolved' %}
+                    <span class="badge badge-emerald" style="margin-left:0.35rem;">Verify fix</span>
+                  {% endif %}
+                </td>
+                <td>{{ r.category_name_bn if current_lang == 'bn' else r.category_name_en }}</td>
+                <td class="text-secondary">{{ r.building_name }} — {{ r.room_code }}</td>
+                <td><span class="badge {{ r.priority_level | severity_badge }}">{{ t('priority.' + r.priority_level) }}</span></td>
+                <td><span class="badge {{ r.status | status_badge }}">{{ r.status | status_label }}</span></td>
+                <td class="text-xs text-muted" style="white-space:nowrap;">{{ r.updated_at | date_short }}</td>
+                <td><a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="btn btn-outline btn-sm">Open</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No reports found</h3>
+        <p class="text-sm mt-2">Submit your first maintenance report to start tracking campus repairs.</p>
+        <div class="mt-4">
+          <a href="{{ url_for('reports.create_report') }}" class="btn btn-primary">Report an Issue</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

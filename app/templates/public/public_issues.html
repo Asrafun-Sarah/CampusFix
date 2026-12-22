@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Public Issues — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Public Campus Issues</h1>
+        <p class="page-subtitle">Browse, search, and filter reported campus maintenance issues.</p>
+      </div>
+      <a href="{{ url_for('reports.create_report') if 'reports.create_report' in current_app.view_functions else url_for('auth.login') }}" class="btn btn-primary">{{ t('hero.cta_report') }}</a>
+    </div>
+
+    <div class="card mb-6">
+      <form method="get" action="{{ url_for('public.public_issues') }}" class="form-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="form-group" style="grid-column: span 2;">
+          <label class="form-label" for="q">Search (ID, title, or location)</label>
+          <input id="q" name="q" type="text" class="form-control" value="{{ filters.search }}" placeholder="CF-2026, fan, lab, room 101...">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-control">
+            <option value="">All statuses</option>
+            {% for st in ['submitted','under_review','assigned','in_progress','resolved','verified','closed','reopened'] %}
+              <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st | status_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="category_id">Category</label>
+          <select id="category_id" name="category_id" class="form-control">
+            <option value="">All categories</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if filters.category_id == c.id %}selected{% endif %}>{{ c.name_bn if current_lang == 'bn' else c.name_en }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="building_id">Building</label>
+          <select id="building_id" name="building_id" class="form-control">
+            <option value="">All buildings</option>
+            {% for b in buildings %}
+              <option value="{{ b.id }}" {% if filters.building_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="priority_level">Priority</label>
+          <select id="priority_level" name="priority_level" class="form-control">
+            <option value="">All priorities</option>
+            {% for p in ['urgent','high','medium','low'] %}
+              <option value="{{ p }}" {% if filters.priority_level == p %}selected{% endif %}>{{ t('priority.' + p) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="date_from">From Date</label>
+          <input id="date_from" name="date_from" type="date" class="form-control" value="{{ filters.date_from }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="date_to">To Date</label>
+          <input id="date_to" name="date_to" type="date" class="form-control" value="{{ filters.date_to }}">
+        </div>
+
+        <div class="row" style="grid-column: 1 / -1; justify-content:flex-end;">
+          <a href="{{ url_for('public.public_issues') }}" class="btn btn-outline btn-sm">{{ t('common.reset') }}</a>
+          <button type="submit" class="btn btn-primary btn-sm">{{ t('common.filter') }}</button>
+        </div>
+      </form>
+    </div>
+
+    {% if issues %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Report ID</th>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Building / Room</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Reported</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in issues %}
+              <tr>
+                <td class="mono font-semibold" style="white-space:nowrap;">
+                  <a href="{{ url_for('public.track_report', code=item.report_code) }}">{{ item.report_code }}</a>
+                </td>
+                <td>
+                  <a href="{{ url_for('public.track_report', code=item.report_code) }}" class="font-semibold" style="color:var(--color-navy-900);">{{ item.title }}</a>
+                  {% if item.is_escalated %}<span class="badge badge-red" style="margin-left:0.3rem;">Escalated</span>{% endif %}
+                </td>
+                <td>{{ item.category_name_bn if current_lang == 'bn' else item.category_name_en }}</td>
+                <td class="text-secondary">{{ item.building_name }} — {{ item.room_code }}</td>
+                <td><span class="badge {{ item.priority_level | severity_badge }}">{{ t('priority.' + item.priority_level) }}</span></td>
+                <td><span class="badge {{ item.status | status_badge }}">{{ item.status | status_label }}</span></td>
+                <td class="text-xs text-muted" style="white-space:nowrap;">{{ item.created_at | date_short }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <h3>No matching issues found</h3>
+        <p class="text-sm mt-2">Try adjusting your search keywords or clearing some filters.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Users &amp; Permissions — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">User &amp; Role Management</h1>
+        <p class="page-subtitle">Provision maintenance staff or admin accounts and manage role-based permissions.</p>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="card mb-6">
+      <h3 class="card-title mb-3">Provision New Account</h3>
+      <form method="post" action="{{ url_for('admin.create_user') }}" class="form-grid" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input name="full_name" class="form-control" placeholder="Full name" required>
+        <input name="email" type="email" class="form-control" placeholder="email@campus.edu" required>
+        <select name="role_code" class="form-control">
+          {% for r in roles %}<option value="{{ r.code }}" {% if r.code == 'staff' %}selected{% endif %}>{{ r.name }}</option>{% endfor %}
+        </select>
+        <select name="department_id" class="form-control">
+          <option value="">No department</option>
+          {% for d in departments %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+        <div class="row" style="gap:0.4rem;">
+          <input name="password" type="password" minlength="8" class="form-control" placeholder="Temp password" required style="flex:1;">
+          <button type="submit" class="btn btn-primary btn-sm">Create</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role &amp; Department</th>
+            <th>Reports</th>
+            <th>Active</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+            <tr>
+              <td>
+                <div class="font-semibold">{{ u.full_name }} {% if u.is_demo_data %}<span class="badge badge-slate">Demo</span>{% endif %}</div>
+                <div class="text-xs text-muted">{{ u.email }}{% if u.university_id %} &middot; {{ u.university_id }}{% endif %}</div>
+              </td>
+              <td colspan="4">
+                <form method="post" action="{{ url_for('admin.update_user', user_id=u.id) }}" class="row" style="gap:0.6rem;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select name="role_id" class="form-control" style="width:190px;">
+                    {% for r in roles %}
+                      <option value="{{ r.id }}" {% if u.role_id == r.id %}selected{% endif %}>{{ r.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <select name="department_id" class="form-control" style="width:220px;">
+                    <option value="">None</option>
+                    {% for d in departments %}
+                      <option value="{{ d.id }}" {% if u.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <span class="badge badge-slate">{{ u.submitted_count }} reports</span>
+                  <label class="form-check">
+                    <input type="checkbox" name="is_active" {% if u.is_active %}checked{% endif %}>
+                    <span>Active</span>
+                  </label>
+                  <button type="submit" class="btn btn-outline btn-sm">Save</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

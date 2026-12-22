@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}All Reports — Admin — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">All Maintenance Reports</h1>
+        <p class="page-subtitle">Search, filter, inspect overdue items, and open any ticket for assignment or status updates.</p>
+      </div>
+    </div>
+
+    {% include "admin/_nav.html" %}
+
+    <div class="card mb-6">
+      <form method="get" action="{{ url_for('admin.reports_queue') }}" class="form-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+        <div class="form-group" style="grid-column:span 2;">
+          <label class="form-label" for="q">Search</label>
+          <input id="q" name="q" type="text" class="form-control" value="{{ filters.search }}" placeholder="Report ID, title, room, building...">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="status">Status</label>
+          <select id="status" name="status" class="form-control">
+            <option value="">All</option>
+            {% for st in ['submitted','under_review','assigned','in_progress','resolved','verified','closed','rejected','cancelled','reopened'] %}
+              <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st | status_label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="category_id">Category</label>
+          <select id="category_id" name="category_id" class="form-control">
+            <option value="">All</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if filters.category_id == c.id %}selected{% endif %}>{{ c.name_en }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="building_id">Building</label>
+          <select id="building_id" name="building_id" class="form-control">
+            <option value="">All</option>
+            {% for b in buildings %}
+              <option value="{{ b.id }}" {% if filters.building_id == b.id %}selected{% endif %}>{{ b.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="department_id">Department</label>
+          <select id="department_id" name="department_id" class="form-control">
+            <option value="">All</option>
+            {% for d in departments %}
+              <option value="{{ d.id }}" {% if filters.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="priority_level">Priority</label>
+          <select id="priority_level" name="priority_level" class="form-control">
+            <option value="">All</option>
+            {% for p in ['urgent','high','medium','low'] %}
+              <option value="{{ p }}" {% if filters.priority_level == p %}selected{% endif %}>{{ t('priority.' + p) }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group" style="justify-content:flex-end;">
+          <label class="form-check">
+            <input type="checkbox" name="overdue" value="1" {% if filters.overdue_only %}checked{% endif %}>
+            <span>Overdue only</span>
+          </label>
+        </div>
+        <div class="row" style="grid-column:1 / -1; justify-content:flex-end;">
+          <a href="{{ url_for('admin.reports_queue') }}" class="btn btn-outline btn-sm">Reset</a>
+          <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Report ID</th>
+            <th>Title &amp; Reporter</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Priority</th>
+            <th>Assignee</th>
+            <th>Status</th>
+            <th>Due</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reports %}
+            <tr>
+              <td class="mono font-semibold" style="white-space:nowrap;">
+                <a href="{{ url_for('reports.detail', report_code=r.report_code) }}">{{ r.report_code }}</a>
+              </td>
+              <td>
+                <a href="{{ url_for('reports.detail', report_code=r.report_code) }}" class="font-semibold" style="color:var(--color-navy-900);">{{ r.title }}</a>
+                <div class="text-xs text-muted">{{ r.reporter_name }} &middot; {{ r.created_at | date_short }}</div>
+              </td>
+              <td>{{ r.category_name_en }}</td>
+              <td class="text-secondary">{{ r.building_name }} — {{ r.room_code }}</td>
+              <td>
+                <span class="badge {{ r.priority_level | severity_badge }}">{{ t('priority.' + r.priority_level) }}</span>
+                {% if r.is_escalated %}<span class="badge badge-red">Escalated</span>{% endif %}
+              </td>
+              <td class="text-sm">{{ r.assigned_staff_name or r.assigned_department_name or 'Unassigned' }}</td>
+              <td><span class="badge {{ r.status | status_badge }}">{{ r.status | status_label }}</span></td>
+              <td class="text-xs {{ 'font-bold' if r.is_overdue else 'text-muted' }}" style="white-space:nowrap; {{ 'color:#dc2626;' if r.is_overdue else '' }}">{{ r.due_at | date_short }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="8" style="text-align:center; padding:2rem;" class="text-muted">No reports match your filters.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

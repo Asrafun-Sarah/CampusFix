@@ -1,0 +1,9 @@
+<div class="subnav" role="navigation" aria-label="Admin sections">
+  <a href="{{ url_for('admin.dashboard') }}" class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">Overview</a>
+  <a href="{{ url_for('admin.reports_queue') }}" class="{% if request.endpoint == 'admin.reports_queue' %}active{% endif %}">All Reports</a>
+  <a href="{{ url_for('admin.duplicates') }}" class="{% if request.endpoint == 'admin.duplicates' %}active{% endif %}">Duplicates</a>
+  <a href="{{ url_for('admin.escalations') }}" class="{% if request.endpoint == 'admin.escalations' %}active{% endif %}">Escalations &amp; Recurring</a>
+  <a href="{{ url_for('admin.analytics') }}" class="{% if request.endpoint == 'admin.analytics' %}active{% endif %}">SQL Analytics</a>
+  <a href="{{ url_for('admin.master_data') }}" class="{% if request.endpoint == 'admin.master_data' %}active{% endif %}">Master Data &amp; SLAs</a>
+  <a href="{{ url_for('admin.users') }}" class="{% if request.endpoint == 'admin.users' %}active{% endif %}">Users &amp; Roles</a>
+</div>

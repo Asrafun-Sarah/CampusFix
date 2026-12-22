@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="{{ current_lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}{{ t('brand.name') }} — {{ t('brand.subtitle') }}{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  {% if demo_banner_enabled %}
+  <div class="demo-banner" role="note">
+    <div class="container demo-banner-inner">
+      <span class="demo-pill">{{ t('common.demo_tag') }}</span>
+      <span>{{ t('brand.demo_banner') }}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <header class="site-header">
+    <div class="container navbar">
+      <a href="{{ url_for('public.index') }}" class="brand" aria-label="CampusFix Home">
+        <img src="{{ url_for('static', filename='img/campusfix-logo.svg') }}" alt="">
+        <span class="brand-meta">
+          <span>{{ t('brand.name') }}</span>
+          <span class="brand-sub">RUET Pilot</span>
+        </span>
+      </a>
+
+      <button type="button" class="nav-toggle" data-nav-toggle aria-expanded="false" aria-controls="primary-nav" aria-label="Toggle navigation">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+
+      <div id="primary-nav" class="nav-menu row" data-nav-menu style="flex:1; justify-content:space-between; gap:1rem;">
+        <nav class="nav-links" aria-label="Main navigation">
+          <a href="{{ url_for('public.index') }}" class="nav-link {% if request.endpoint == 'public.index' %}active{% endif %}">{{ t('nav.home') }}</a>
+          <a href="{{ url_for('public.public_issues') }}" class="nav-link {% if request.endpoint == 'public.public_issues' %}active{% endif %}">{{ t('nav.issues') }}</a>
+          <a href="{{ url_for('public.track_report') }}" class="nav-link {% if request.endpoint == 'public.track_report' %}active{% endif %}">{{ t('nav.track') }}</a>
+          {% if current_user %}
+            <a href="{{ url_for('reports.my_reports') if 'reports.my_reports' in current_app.view_functions else '#' }}" class="nav-link">{{ t('nav.my_reports') }}</a>
+            {% if current_user.role_code in ('staff', 'admin') %}
+              <a href="{{ url_for('staff.dashboard') if 'staff.dashboard' in current_app.view_functions else '#' }}" class="nav-link">{{ t('nav.staff_queue') }}</a>
+            {% endif %}
+            {% if current_user.role_code == 'admin' %}
+              <a href="{{ url_for('admin.dashboard') if 'admin.dashboard' in current_app.view_functions else '#' }}" class="nav-link">{{ t('nav.admin') }}</a>
+            {% endif %}
+          {% endif %}
+        </nav>
+
+        <div class="nav-actions">
+          <form method="post" action="{{ url_for('public.set_language') }}" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="lang" value="{{ 'bn' if current_lang == 'en' else 'en' }}">
+            <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+            <button type="submit" class="btn btn-ghost btn-sm" title="Switch language">{{ t('nav.toggle_lang') }}</button>
+          </form>
+
+          {% if current_user %}
+            <a href="{{ url_for('reports.notifications') if 'reports.notifications' in current_app.view_functions else '#' }}" class="nav-link" aria-label="{{ t('nav.notifications') }}">
+              {{ t('nav.notifications') }}
+              {% if unread_notifications > 0 %}
+                <span class="notif-dot">{{ unread_notifications }}</span>
+              {% endif %}
+            </a>
+            <a href="{{ url_for('auth.profile') if 'auth.profile' in current_app.view_functions else '#' }}" class="nav-link">{{ current_user.full_name.split()[0] }}</a>
+            <form method="post" action="{{ url_for('auth.logout') if 'auth.logout' in current_app.view_functions else '#' }}" style="margin:0;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-outline btn-sm">{{ t('nav.logout') }}</button>
+            </form>
+          {% else %}
+            <a href="{{ url_for('auth.login') if 'auth.login' in current_app.view_functions else '#' }}" class="btn btn-outline btn-sm">{{ t('nav.login') }}</a>
+            <a href="{{ url_for('reports.create_report') if 'reports.create_report' in current_app.view_functions else url_for('public.track_report') }}" class="btn btn-primary btn-sm">{{ t('nav.report') }}</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="container flash-stack" role="status" aria-live="polite">
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="btn btn-ghost btn-sm" data-dismiss-alert aria-label="Dismiss message" style="padding:0 0.35rem;">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="row mb-2">
+            <img src="{{ url_for('static', filename='img/campusfix-logo.svg') }}" alt="" width="28" height="28">
+            <strong style="color:#fff; font-size:1.05rem;">{{ t('brand.name') }}</strong>
+          </div>
+          <p class="text-sm" style="max-width:44ch;">{{ t('footer.tagline') }}</p>
+        </div>
+        <div>
+          <h4>{{ t('footer.links') }}</h4>
+          <ul class="footer-links">
+            <li><a href="{{ url_for('public.index') }}">{{ t('nav.home') }}</a></li>
+            <li><a href="{{ url_for('public.public_issues') }}">{{ t('nav.issues') }}</a></li>
+            <li><a href="{{ url_for('public.track_report') }}">{{ t('nav.track') }}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>{{ t('footer.contact') }}</h4>
+          <ul class="footer-links text-sm">
+            <li>{{ t('footer.location') }}</li>
+            <li>{{ t('footer.email') }}</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; {{ current_year }} CampusFix (RUET Pilot Prototype)</span>
+        <span>{{ t('footer.disclaimer') }}</span>
+        <span style="font-size:0.68rem; opacity:0.55; white-space:nowrap;">
+          Developed by Asrafun Sarah
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

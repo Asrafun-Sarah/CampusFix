@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}My Profile — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:640px;">
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">Profile Settings</h1>
+        <p class="page-subtitle">Manage your account details and preferred display language.</p>
+      </div>
+      <span class="badge badge-blue">{{ profile_user.role_name }}</span>
+    </div>
+
+    <div class="card">
+      <form method="post" action="{{ url_for('auth.profile') }}" class="form-grid">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group full">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" value="{{ profile_user.email }}" disabled>
+        </div>
+
+        <div class="form-group full">
+          <label class="form-label" for="full_name">Full Name</label>
+          <input id="full_name" name="full_name" type="text" class="form-control" required value="{{ profile_user.full_name }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="department_id">Department</label>
+          <select id="department_id" name="department_id" class="form-control">
+            <option value="">None</option>
+            {% for d in departments %}
+              <option value="{{ d.id }}" {% if profile_user.department_id == d.id %}selected{% endif %}>{{ d.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="phone">Phone</label>
+          <input id="phone" name="phone" type="tel" class="form-control" value="{{ profile_user.phone or '' }}">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="preferred_lang">Preferred Language</label>
+          <select id="preferred_lang" name="preferred_lang" class="form-control">
+            <option value="en" {% if profile_user.preferred_lang == 'en' %}selected{% endif %}>English</option>
+            <option value="bn" {% if profile_user.preferred_lang == 'bn' %}selected{% endif %}>বাংলা (Bangla)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">University ID</label>
+          <input type="text" class="form-control" value="{{ profile_user.university_id or '—' }}" disabled>
+        </div>
+
+        <div class="form-group full mt-2">
+          <button type="submit" class="btn btn-primary">{{ t('common.save') }}</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

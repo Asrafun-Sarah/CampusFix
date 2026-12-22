@@ -21,6 +21,14 @@ class Config:
         (BASE_DIR / os.getenv("UPLOAD_FOLDER", "uploads")).resolve()
     )
     MAX_CONTENT_LENGTH = int(os.getenv("MAX_CONTENT_LENGTH_MB", "5")) * 1024 * 1024
+
+    # Uploaded image storage: local for development, s3 for deployment.
+    UPLOAD_STORAGE = os.getenv("UPLOAD_STORAGE", "local").lower()
+    NEON_STORAGE_BUCKET = os.getenv("NEON_STORAGE_BUCKET", "")
+    AWS_ENDPOINT_URL_S3 = os.getenv("AWS_ENDPOINT_URL_S3", "")
+    AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID", "")
+    AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY", "")
+    AWS_REGION = os.getenv("AWS_REGION", "")
     ALLOWED_IMAGE_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 
     DEFAULT_LANGUAGE = os.getenv("DEFAULT_LANGUAGE", "en")

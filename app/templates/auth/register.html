@@ -6,7 +6,7 @@
     <div class="card">
       <div class="mb-6">
         <h1 class="page-title" style="font-size:1.75rem;">Create your CampusFix account</h1>
-        <p class="text-sm text-secondary mt-2">Students and faculty members can self-register. Maintenance staff and admin accounts are provisioned by administrators.</p>
+        <p class="text-sm text-secondary mt-2">Registration is for RUET students only. Your student identity must be approved by an administrator before you can submit or manage reports.</p>
       </div>
 
       <form method="post" action="{{ url_for('auth.register') }}" class="form-grid">
@@ -23,16 +23,13 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="university_id">Student / Faculty ID</label>
-          <input id="university_id" name="university_id" type="text" class="form-control" value="{{ form.get('university_id', '') }}" placeholder="e.g., 2103042">
+          <label class="form-label" for="university_id">RUET Student ID <span class="required-mark">*</span></label>
+          <input id="university_id" name="university_id" type="text" class="form-control" required value="{{ form.get('university_id', '') }}" placeholder="Enter your RUET student ID">
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="role_choice">Account Type <span class="required-mark">*</span></label>
-          <select id="role_choice" name="role_choice" class="form-control" required>
-            <option value="student" {% if form.get('role_choice', 'student') == 'student' %}selected{% endif %}>Student / General User</option>
-            <option value="teacher" {% if form.get('role_choice') == 'teacher' %}selected{% endif %}>Teacher / Faculty Member</option>
-          </select>
+          <label class="form-label">Account Type</label>
+          <input type="text" class="form-control" value="RUET Student" readonly>
         </div>
 
         <div class="form-group">

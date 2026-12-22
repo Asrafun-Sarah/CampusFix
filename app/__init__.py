@@ -32,6 +32,7 @@ def create_app(config_name: str | None = None) -> Flask:
                     """
                     SELECT u.id, u.full_name, u.email, u.university_id,
                            u.department_id, u.preferred_lang, u.is_active,
+                           u.verification_status, u.verification_note,
                            r.code AS role_code, r.name AS role_name,
                            d.name AS department_name
                     FROM users u

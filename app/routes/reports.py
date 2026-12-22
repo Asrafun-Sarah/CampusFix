@@ -1,11 +1,11 @@
 """Authenticated reporting routes: create, detail, my reports, comments, verify, attachments, notifications."""
 
-from pathlib import Path
-from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, send_from_directory, url_for
+from io import BytesIO
+from flask import Blueprint, abort, current_app, flash, g, redirect, render_template, request, send_file, url_for
 
 from app.repositories import catalog_repo, notifications_repo, reports_repo, workflow_repo
 from app.security import login_required
-from app.uploads import UploadError, save_image_upload
+from app.uploads import UploadError, save_image_upload, read_stored_image
 
 bp = Blueprint("reports", __name__)
 
@@ -309,12 +309,22 @@ def serve_attachment(attachment_id: int):
     attachment = reports_repo.get_attachment_by_id(attachment_id)
     if not attachment:
         abort(404)
+
     report = reports_repo.get_report_by_id(attachment["report_id"])
     if not report or not _can_view_report(g.user, report):
         abort(403)
-        abort(403)
-    upload_dir = Path(current_app.config["UPLOAD_FOLDER"]).resolve()
-    return send_from_directory(upload_dir, attachment["stored_filename"], mimetype=attachment["mime_type"])
+
+    try:
+        image_data = read_stored_image(attachment["stored_filename"])
+    except FileNotFoundError:
+        abort(404)
+
+    return send_file(
+        image_data,
+        mimetype=attachment["mime_type"],
+        download_name=attachment["original_filename"],
+        max_age=0,
+    )
 
 
 @bp.route("/notifications")

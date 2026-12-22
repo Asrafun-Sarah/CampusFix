@@ -68,9 +68,33 @@ def login_required(view: Callable) -> Callable:
                 return {"error": "Authentication required."}, 401
             flash("Please sign in to access this page.", "warning")
             return redirect(url_for("auth.login", next=request.full_path.rstrip("?")))
+        if (
+            user_is_pending_student(g.get("user"))
+            and request.endpoint not in {
+                "auth.verification_pending",
+                "auth.profile",
+            }
+        ):
+            if request.path.startswith("/api/"):
+                return {
+                    "error": "Student account verification is pending."
+                }, 403
+            flash(
+                "Your student account must be verified by an administrator first.",
+                "warning",
+            )
+            return redirect(url_for("auth.verification_pending"))
         return view(*args, **kwargs)
 
     return wrapped
+
+
+def user_is_pending_student(user: dict | None) -> bool:
+    return bool(
+        user
+        and user.get("role_code") == "student"
+        and user.get("verification_status") != "verified"
+    )
 
 
 def roles_required(*allowed_roles: str) -> Callable:

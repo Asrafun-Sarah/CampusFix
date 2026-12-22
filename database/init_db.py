@@ -33,6 +33,7 @@ SCHEMA_FILES = [
     "004_views.sql",
     "005_public_security.sql",
     "006_privacy_hardening.sql",
+    "007_student_verification.sql",
 ]
 
 

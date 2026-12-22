@@ -21,20 +21,16 @@ def register():
         university_id = (request.form.get("university_id") or "").strip()
         department_id = request.form.get("department_id", type=int)
         phone = (request.form.get("phone") or "").strip()
-        role_choice = (request.form.get("role_choice") or "student").lower()
         password = request.form.get("password") or ""
         confirm_password = request.form.get("confirm_password") or ""
-
-        # Public self-registration only permits student or teacher roles.
-        # Staff and admin accounts must be provisioned by an administrator.
-        if role_choice not in ("student", "teacher"):
-            role_choice = "student"
 
         errors: list[str] = []
         if len(full_name) < 2:
             errors.append("Please enter your full name.")
         if "@" not in email or "." not in email:
             errors.append("Please enter a valid email address.")
+        if not university_id:
+            errors.append("Your RUET student ID is required.")
         if len(password) < 8:
             errors.append("Password must be at least 8 characters long.")
         if password != confirm_password:
@@ -50,8 +46,9 @@ def register():
                 full_name=full_name,
                 email=email,
                 password_hash=hash_password(password),
-                role_code=role_choice,
-                university_id=university_id or None,
+                role_code="student",
+                university_id=university_id,
+                verification_status="pending",
                 department_id=department_id,
                 phone=phone or None,
                 preferred_lang=session.get("lang", "en"),
@@ -59,13 +56,30 @@ def register():
             session.clear()
             session["user_id"] = user["id"]
             session["lang"] = user["preferred_lang"]
-            flash("Account created successfully. Welcome to CampusFix!", "success")
-            return redirect(url_for("reports.my_reports"))
+            flash(
+                "Registration received. An administrator must verify your RUET student identity before you can use CampusFix.",
+                "success",
+            )
+            return redirect(url_for("auth.verification_pending"))
         except pg_errors.UniqueViolation:
             flash("An account with that email or university ID already exists.", "danger")
             return render_template("auth/register.html", departments=departments, form=request.form), 409
 
     return render_template("auth/register.html", departments=departments, form={})
+
+
+@bp.route("/verification-pending")
+@login_required
+def verification_pending():
+    if g.user.get("role_code") != "student":
+        return redirect(url_for("public.index"))
+    if g.user.get("verification_status") == "verified":
+        return redirect(url_for("reports.my_reports"))
+    return render_template(
+        "auth/verification_pending.html",
+        verification_status=g.user.get("verification_status"),
+        verification_note=g.user.get("verification_note"),
+    )
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -87,6 +101,12 @@ def login():
         session["user_id"] = user["id"]
         session["lang"] = user["preferred_lang"]
         flash(f"Welcome back, {user['full_name']}.", "success")
+
+        if (
+            user["role_code"] == "student"
+            and user.get("verification_status") != "verified"
+        ):
+            return redirect(url_for("auth.verification_pending"))
 
         if is_safe_redirect_url(next_url):
             return redirect(next_url)

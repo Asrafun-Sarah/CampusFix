@@ -340,3 +340,37 @@ def analytics():
         slow_resolutions=analytics_repo.get_slow_resolutions(),
         recurring=reports_repo.list_recurring_issues(),
     )
+
+
+
+@bp.route("/users/<int:user_id>/verification", methods=["POST"])
+@roles_required("admin")
+def review_student(user_id: int):
+    status = (request.form.get("verification_status") or "").strip()
+    note = (request.form.get("verification_note") or "").strip()
+
+    if status not in ("verified", "rejected"):
+        flash("Invalid student verification action.", "danger")
+        return redirect(url_for("admin.users"))
+
+    if len(note) > 500:
+        flash("The review note must be 500 characters or fewer.", "danger")
+        return redirect(url_for("admin.users"))
+
+    reviewed = users_repo.review_student_verification(
+        user_id=user_id,
+        admin_id=g.user["id"],
+        status=status,
+        note=note,
+    )
+    if not reviewed:
+        flash(
+            "That account is not a pending student account, or it has already been reviewed.",
+            "warning",
+        )
+    elif status == "verified":
+        flash(f"Student account {reviewed['email']} approved.", "success")
+    else:
+        flash(f"Student account {reviewed['email']} rejected.", "info")
+
+    return redirect(url_for("admin.users"))

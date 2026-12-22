@@ -49,6 +49,25 @@
               <td>
                 <div class="font-semibold">{{ u.full_name }} {% if u.is_demo_data %}<span class="badge badge-slate">Demo</span>{% endif %}</div>
                 <div class="text-xs text-muted">{{ u.email }}{% if u.university_id %} &middot; {{ u.university_id }}{% endif %}</div>
+                <div class="mt-2">
+                  {% if u.verification_status == 'pending' %}
+                    <span class="badge badge-warning">Verification pending</span>
+                  {% elif u.verification_status == 'verified' %}
+                    <span class="badge badge-success">Verified</span>
+                  {% else %}
+                    <span class="badge badge-slate">Rejected</span>
+                  {% endif %}
+                </div>
+                {% if u.role_code == 'student' and u.verification_status == 'pending' %}
+                  <form method="post" action="{{ url_for('admin.review_student', user_id=u.id) }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="text" name="verification_note" class="form-control mb-2" maxlength="500" placeholder="Optional review note">
+                    <button type="submit" name="verification_status" value="verified" class="btn btn-primary btn-sm">Approve student</button>
+                    <button type="submit" name="verification_status" value="rejected" class="btn btn-outline btn-sm">Reject</button>
+                  </form>
+                {% elif u.verification_note %}
+                  <div class="text-xs text-muted mt-1">Review note: {{ u.verification_note }}</div>
+                {% endif %}
               </td>
               <td colspan="4">
                 <form method="post" action="{{ url_for('admin.update_user', user_id=u.id) }}" class="row" style="gap:0.6rem;">

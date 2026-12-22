@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Student Verification — CampusFix{% endblock %}
+{% block content %}
+<section class="page-section">
+  <div class="container" style="max-width:620px;">
+    <div class="card">
+      <h1 class="page-title" style="font-size:1.75rem;">Student identity verification</h1>
+      {% if verification_status == 'pending' %}
+        <p class="text-secondary mt-3">
+          Your registration has been received. An administrator must verify your RUET student identity before you can submit reports or use student account features.
+        </p>
+        <p class="mt-3"><span class="badge badge-warning">Awaiting administrator review</span></p>
+      {% else %}
+        <p class="text-secondary mt-3">
+          Your student registration has not been approved. Please contact the CampusFix administrator for clarification.
+        </p>
+        <p class="mt-3"><span class="badge badge-slate">Verification not approved</span></p>
+        {% if verification_note %}
+          <p class="text-sm mt-3"><strong>Review note:</strong> {{ verification_note }}</p>
+        {% endif %}
+      {% endif %}
+      <form method="post" action="{{ url_for('auth.logout') }}" class="mt-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline">Sign out</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

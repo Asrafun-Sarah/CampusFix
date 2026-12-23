@@ -99,7 +99,7 @@ FixPoint/
 **Requirements:** Python 3.11+, PostgreSQL, and Git.
 
 ```bash
-git clone https://github.com/Asrafun-Sarah/CampusFix.git FixPoint
+git clone git@github.com:Asrafun-Sarah/FixPoint.git FixPoint
 cd FixPoint
 
 python3 -m venv .venv

@@ -51,18 +51,9 @@ class DevelopmentConfig(Config):
 
 
 class TestingConfig(Config):
-
     TESTING = True
-
     WTF_CSRF_ENABLED = False
-
     DATABASE_URL = os.getenv("TEST_DATABASE_URL", "")
-
-    if not DATABASE_URL:
-        raise RuntimeError(
-            "TEST_DATABASE_URL must be set before running tests. "
-            "Use a dedicated test database."
-        )
 
 
 class ProductionConfig(Config):
@@ -80,6 +71,17 @@ CONFIG_MAP = {
 
 def get_config(name: str | None = None) -> type[Config]:
     env_name = (name or os.getenv("FLASK_ENV", "development")).lower()
+    if env_name == "testing":
+        test_database_url = os.getenv("TEST_DATABASE_URL", "").strip()
+
+        if not test_database_url:
+            raise RuntimeError(
+                "TEST_DATABASE_URL must be set before running tests. "
+                "Use a dedicated test database."
+            )
+
+        TestingConfig.DATABASE_URL = test_database_url
+
     cfg = CONFIG_MAP.get(env_name, DevelopmentConfig)
     if env_name == "production":
         secret = os.getenv("SECRET_KEY", "")

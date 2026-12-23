@@ -51,15 +51,18 @@ class DevelopmentConfig(Config):
 
 
 class TestingConfig(Config):
+
     TESTING = True
+
     WTF_CSRF_ENABLED = False
-    DATABASE_URL = os.getenv(
-        "TEST_DATABASE_URL",
-        os.getenv(
-            "DATABASE_URL",
-            "postgresql://campusfix_user:campusfix_dev@localhost:5432/campusfix",
-        ),
-    )
+
+    DATABASE_URL = os.getenv("TEST_DATABASE_URL", "")
+
+    if not DATABASE_URL:
+        raise RuntimeError(
+            "TEST_DATABASE_URL must be set before running tests. "
+            "Use a dedicated test database."
+        )
 
 
 class ProductionConfig(Config):

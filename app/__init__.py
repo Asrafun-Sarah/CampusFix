@@ -1,4 +1,4 @@
-"""CampusFix Flask application factory."""
+"""FixPoint Flask application factory."""
 
 from datetime import datetime
 from flask import Flask, g, render_template, session

@@ -8,7 +8,7 @@ from tests.conftest import login_as
 def test_homepage_and_public_api(client):
     r = client.get("/")
     assert r.status_code == 200
-    assert b"CampusFix" in r.data
+    assert b"FixPoint" in r.data
 
     stats = client.get("/api/v1/stats")
     assert stats.status_code == 200

@@ -1,4 +1,4 @@
-/* CampusFix shared client-side interactions */
+/* FixPoint shared client-side interactions */
 
 (function () {
   "use strict";
@@ -23,7 +23,7 @@
   });
 
   // Shared CSRF token helper for JSON requests
-  window.CampusFix = {
+  window.FixPoint = {
     getCsrfToken() {
       const meta = document.querySelector('meta[name="csrf-token"]');
       return meta ? meta.getAttribute("content") : "";

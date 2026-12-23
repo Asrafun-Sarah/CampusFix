@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ report.report_code }} — CampusFix{% endblock %}
+{% block title %}{{ report.report_code }} — FixPoint{% endblock %}
 {% block content %}
 <section class="page-section">
   <div class="container">
@@ -50,7 +50,7 @@
             </div>
             <div>
               <div class="text-xs text-muted">Reported By</div>
-              <div class="font-semibold text-sm">{{ report.reporter_name if show_sensitive_details else 'CampusFix user' }}</div>
+              <div class="font-semibold text-sm">{{ report.reporter_name if show_sensitive_details else 'FixPoint user' }}</div>
             </div>
             <div>
               <div class="text-xs text-muted">Submitted On</div>
@@ -73,7 +73,7 @@
                 {% for att in attachments %}
                   <a href="{{ url_for('reports.serve_attachment', attachment_id=att.id) }}" target="_blank" rel="noopener">
                     <img src="{{ url_for('reports.serve_attachment', attachment_id=att.id) }}" alt="{{ att.original_filename }}" class="report-photo" style="max-height:200px;">
-                    <div class="text-xs text-muted mt-1">{{ att.attachment_type.replace('_', ' ') | title }} — {{ att.uploaded_by_name if show_sensitive_details else 'CampusFix user' }}</div>
+                    <div class="text-xs text-muted mt-1">{{ att.attachment_type.replace('_', ' ') | title }} — {{ att.uploaded_by_name if show_sensitive_details else 'FixPoint user' }}</div>
                   </a>
                 {% endfor %}
               </div>
@@ -122,7 +122,7 @@
               <div style="padding:0.85rem 1rem; border-radius:var(--radius-md); border:1px solid var(--color-border); background:{{ '#fffbeb' if cm.is_internal else 'var(--color-bg)' }};">
                 <div class="row-between">
                   <div class="row" style="gap:0.4rem;">
-                    <strong class="text-sm">{{ cm.author_name if show_sensitive_details else 'CampusFix user' }}</strong>
+                    <strong class="text-sm">{{ cm.author_name if show_sensitive_details else 'FixPoint user' }}</strong>
                     <span class="badge badge-slate">{{ cm.author_role_name }}</span>
                     {% if cm.is_internal %}<span class="badge badge-amber">Internal Note</span>{% endif %}
                   </div>
@@ -166,7 +166,7 @@
                     <span class="text-xs text-muted">{{ v.verified_at | dt }}</span>
                   </div>
                   {% if v.feedback %}<p class="text-sm text-secondary mt-1">{{ v.feedback }}</p>{% endif %}
-                  <div class="text-xs text-muted">By {{ v.verified_by_name if show_sensitive_details else 'CampusFix user' }}</div>
+                  <div class="text-xs text-muted">By {{ v.verified_by_name if show_sensitive_details else 'FixPoint user' }}</div>
                 </div>
               {% endfor %}
             </div>

@@ -82,7 +82,7 @@
 
     try {
       const params = new URLSearchParams({ location_id: locId, category_id: catId, title });
-      const data = await window.CampusFix.fetchJson(`/api/v1/reports/check-duplicates?${params.toString()}`);
+      const data = await window.FixPoint.fetchJson(`/api/v1/reports/check-duplicates?${params.toString()}`);
       const matches = (data.matches || []).filter((m) => m.similarity_score >= 55);
       if (!matches.length) {
         hintBox.style.display = "none";
@@ -92,11 +92,11 @@
       hintList.innerHTML = matches
         .map(
           (m) =>
-            `<li><a href="/reports/${encodeURIComponent(m.report_code)}" target="_blank" rel="noopener"><strong>${window.CampusFix.escapeHtml(
+            `<li><a href="/reports/${encodeURIComponent(m.report_code)}" target="_blank" rel="noopener"><strong>${window.FixPoint.escapeHtml(
               m.report_code
-            )}</strong></a> — ${window.CampusFix.escapeHtml(m.title)} (${Math.round(
+            )}</strong></a> — ${window.FixPoint.escapeHtml(m.title)} (${Math.round(
               m.similarity_score
-            )}% match, ${window.CampusFix.escapeHtml(m.status.replace("_", " "))})</li>`
+            )}% match, ${window.FixPoint.escapeHtml(m.status.replace("_", " "))})</li>`
         )
         .join("");
       hintBox.style.display = "block";

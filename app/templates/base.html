@@ -27,8 +27,8 @@
 
   <header class="site-header">
     <div class="container navbar">
-      <a href="{{ url_for('public.index') }}" class="brand" aria-label="CampusFix Home">
-        <img src="{{ url_for('static', filename='img/campusfix-logo.svg') }}" alt="">
+      <a href="{{ url_for('public.index') }}" class="brand" aria-label="FixPoint Home">
+        <img src="{{ url_for('static', filename='img/fixpoint-logo.svg') }}" alt="">
         <span class="brand-meta">
           <span>{{ t('brand.name') }}</span>
           <span class="brand-sub">RUET Pilot</span>
@@ -106,7 +106,7 @@
       <div class="footer-grid">
         <div>
           <div class="row mb-2">
-            <img src="{{ url_for('static', filename='img/campusfix-logo.svg') }}" alt="" width="28" height="28">
+            <img src="{{ url_for('static', filename='img/fixpoint-logo.svg') }}" alt="" width="28" height="28">
             <strong style="color:#fff; font-size:1.05rem;">{{ t('brand.name') }}</strong>
           </div>
           <p class="text-sm" style="max-width:44ch;">{{ t('footer.tagline') }}</p>
@@ -128,11 +128,8 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>&copy; {{ current_year }} CampusFix (RUET Pilot Prototype)</span>
+        <span>&copy; {{ current_year }} FixPoint (RUET Pilot Prototype)</span>
         <span>{{ t('footer.disclaimer') }}</span>
-        <span style="font-size:0.68rem; opacity:0.55; white-space:nowrap;">
-          Developed by Asrafun Sarah
-        </span>
       </div>
     </div>
   </footer>

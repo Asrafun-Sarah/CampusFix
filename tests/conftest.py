@@ -1,4 +1,4 @@
-"""Pytest fixtures for CampusFix."""
+"""Pytest fixtures for FixPoint."""
 
 import os
 from pathlib import Path

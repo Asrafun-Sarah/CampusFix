@@ -1,1 +1,1 @@
-"""SQL repository package for CampusFix."""
+"""SQL repository package for FixPoint."""

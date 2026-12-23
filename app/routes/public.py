@@ -9,7 +9,7 @@ bp = Blueprint("public", __name__)
 
 FAQS = [
     {
-        "q": "Who can report a maintenance issue on CampusFix?",
+        "q": "Who can report a maintenance issue on FixPoint?",
         "a": "Registered students, teachers, and general campus users can submit maintenance reports, attach photos, and track progress through to resolution.",
     },
     {
@@ -18,7 +18,7 @@ FAQS = [
     },
     {
         "q": "What happens if two people report the same issue?",
-        "a": "CampusFix checks location, category, and title similarity to flag potential duplicates for administrator review. Reports are never automatically deleted.",
+        "a": "FixPoint checks location, category, and title similarity to flag potential duplicates for administrator review. Reports are never automatically deleted.",
     },
     {
         "q": "Are the statistics and departments shown official RUET records?",
@@ -33,7 +33,7 @@ FAQS = [
 
 @bp.route("/")
 def index():
-    """CampusFix homepage with live PostgreSQL stats and recent public issues."""
+    """FixPoint homepage with live PostgreSQL stats and recent public issues."""
     stats = reports_repo.get_public_stats()
     recent_issues = reports_repo.list_reports(public_only=True, limit=6)
     categories = catalog_repo.list_categories()

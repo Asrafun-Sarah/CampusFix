@@ -57,7 +57,7 @@ def register():
             session["user_id"] = user["id"]
             session["lang"] = user["preferred_lang"]
             flash(
-                "Registration received. An administrator must verify your RUET student identity before you can use CampusFix.",
+                "Registration received. An administrator must verify your RUET student identity before you can use FixPoint.",
                 "success",
             )
             return redirect(url_for("auth.verification_pending"))

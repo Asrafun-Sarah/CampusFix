@@ -14,7 +14,7 @@ def register():
     if g.get("user"):
         return redirect(url_for("public.index"))
 
-    departments = catalog_repo.list_departments()
+    departments = catalog_repo.list_departments(academic_only=True)
     if request.method == "POST":
         full_name = (request.form.get("full_name") or "").strip()
         email = (request.form.get("email") or "").strip().lower()
@@ -131,7 +131,7 @@ def logout():
 @bp.route("/profile", methods=["GET", "POST"])
 @login_required
 def profile():
-    departments = catalog_repo.list_departments()
+    departments = catalog_repo.list_departments(academic_only=True)
     if request.method == "POST":
         full_name = (request.form.get("full_name") or "").strip()
         department_id = request.form.get("department_id", type=int)

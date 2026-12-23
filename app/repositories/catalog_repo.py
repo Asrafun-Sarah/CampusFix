@@ -4,10 +4,18 @@ from typing import Any
 from app.db import execute_returning, query_all
 
 
-def list_departments(active_only: bool = True) -> list[dict[str, Any]]:
-    where = "WHERE is_active = TRUE" if active_only else ""
+def list_departments(
+    active_only: bool = True, academic_only: bool = False
+) -> list[dict[str, Any]]:
+    clauses = []
+    if active_only:
+        clauses.append("is_active = TRUE")
+    if academic_only:
+        clauses.append("is_academic = TRUE")
+    where = ("WHERE " + " AND ".join(clauses)) if clauses else ""
     return query_all(
-        f"SELECT id, code, name, is_pilot, is_demo_data, is_active FROM departments {where} ORDER BY name"
+        f"SELECT id, code, name, is_pilot, is_demo_data, is_active, is_academic "
+        f"FROM departments {where} ORDER BY name"
     )
 
 

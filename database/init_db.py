@@ -34,6 +34,7 @@ SCHEMA_FILES = [
     "005_public_security.sql",
     "006_privacy_hardening.sql",
     "007_student_verification.sql",
+    "008_department_classification.sql",
 ]
 
 
